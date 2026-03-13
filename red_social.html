@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FiboSocial - Mini Red Social | Proyecto Final React</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: '#1a1a2e',
+                        navyLight: '#16213e',
+                        navyMid: '#1f2937',
+                        cyan: '#0891b2',
+                        cyanLight: '#06b6d4',
+                        cyanDark: '#0e7490',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes likeAnimation {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.3); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes heartBurst {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.8; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        .like-animation {
+            animation: likeAnimation 0.4s ease-out;
+        }
+
+        .heart-burst {
+            animation: heartBurst 0.6s ease-out forwards;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #1f2937 25%, #374151 50%, #1f2937 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        /* Scroll suave */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a2e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0891b2;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #06b6d4;
+        }
+
+        /* Ocultar páginas */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Double tap like */
+        .post-image-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .double-tap-heart {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            font-size: 80px;
+            pointer-events: none;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-navy min-h-screen">
+
+    <!-- ========================================== -->
+    <!-- NAVBAR -->
+    <!-- ========================================== -->
+    <nav class="bg-navy/95 backdrop-blur-md border-b border-slate-700 sticky top-0 z-50">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-cyan flex items-center gap-2">
+                <span class="text-2xl">🌀</span> FiboSocial
+            </h1>
+            <div class="flex items-center gap-4">
+                <button onclick="showPage('feed')" class="nav-btn text-gray-400 hover:text-cyan transition-colors" data-page="feed">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                </button>
+                <button onclick="showPage('explore')" class="nav-btn text-gray-400 hover:text-cyan transition-colors" data-page="explore">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </button>
+                <button onclick="showPage('notifications')" class="nav-btn text-gray-400 hover:text-cyan transition-colors relative" data-page="notifications">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">3</span>
+                </button>
+                <button onclick="showPage('profile')" class="nav-btn" data-page="profile">
+                    <img src="https://i.pravatar.cc/100?img=12" alt="Mi perfil" class="w-8 h-8 rounded-full border-2 border-transparent hover:border-cyan transition-colors">
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA: FEED -->
+    <!-- ========================================== -->
+    <div id="page-feed" class="page active">
+        <div class="max-w-2xl mx-auto">
+            
+            <!-- Stories -->
+            <div class="px-4 py-4 border-b border-slate-700 overflow-x-auto">
+                <div class="flex gap-4" id="stories-container">
+                    <!-- Tu historia -->
+                    <div class="flex flex-col items-center gap-1 cursor-pointer flex-shrink-0">
+                        <div class="relative">
+                            <div class="w-16 h-16 rounded-full bg-gradient-to-br from-cyan to-cyanLight p-0.5">
+                                <img src="https://i.pravatar.cc/100?img=12" class="w-full h-full rounded-full border-2 border-navy object-cover">
+                            </div>
+                            <div class="absolute bottom-0 right-0 bg-cyan text-navy rounded-full w-5 h-5 flex items-center justify-center text-lg font-bold border-2 border-navy">+</div>
+                        </div>
+                        <span class="text-xs text-gray-400">Tu historia</span>
+                    </div>
+                    <!-- Stories de otros usuarios -->
+                </div>
+            </div>
+
+            <!-- Posts Container -->
+            <div id="posts-container">
+                <!-- Los posts se cargan dinámicamente -->
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loading-indicator" class="py-8 flex justify-center hidden">
+                <div class="flex flex-col items-center gap-3">
+                    <div class="w-8 h-8 border-3 border-cyan border-t-transparent rounded-full spinner"></div>
+                    <span class="text-gray-400 text-sm">Cargando más posts...</span>
+                </div>
+            </div>
+
+            <!-- End of feed message -->
+            <div id="end-of-feed" class="py-8 text-center hidden">
+                <p class="text-gray-500">✨ Has visto todos los posts</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA: EXPLORE -->
+    <!-- ========================================== -->
+    <div id="page-explore" class="page">
+        <div class="max-w-2xl mx-auto px-4 py-4">
+            <!-- Search Bar -->
+            <div class="relative mb-6">
+                <input 
+                    type="text" 
+                    placeholder="Buscar usuarios o hashtags..."
+                    class="w-full bg-navyLight border border-slate-600 rounded-xl px-4 py-3 pl-12 text-white focus:border-cyan focus:outline-none focus:ring-2 focus:ring-cyan/20 transition-all"
+                >
+                <svg class="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+
+            <!-- Grid de fotos -->
+            <div class="grid grid-cols-3 gap-1" id="explore-grid">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA: NOTIFICATIONS -->
+    <!-- ========================================== -->
+    <div id="page-notifications" class="page">
+        <div class="max-w-2xl mx-auto px-4 py-4">
+            <h2 class="text-xl font-bold text-white mb-6">Actividad</h2>
+            
+            <div class="space-y-4" id="notifications-container">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA: PROFILE -->
+    <!-- ========================================== -->
+    <div id="page-profile" class="page">
+        <div class="max-w-2xl mx-auto">
+            <!-- Header del perfil -->
+            <div class="px-4 py-6 border-b border-slate-700">
+                <div class="flex items-start gap-6">
+                    <img src="https://i.pravatar.cc/150?img=12" class="w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-cyan">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-4 mb-3">
+                            <h2 class="text-xl font-bold text-white">juan_developer</h2>
+                            <button class="bg-cyan text-navy px-4 py-1.5 rounded-lg font-semibold text-sm hover:bg-cyanLight transition-colors">
+                                Editar perfil
+                            </button>
+                        </div>
+                        <div class="flex gap-6 text-sm mb-3">
+                            <span class="text-white"><strong>42</strong> <span class="text-gray-400">posts</span></span>
+                            <span class="text-white cursor-pointer hover:text-cyan"><strong>1,234</strong> <span class="text-gray-400">seguidores</span></span>
+                            <span class="text-white cursor-pointer hover:text-cyan"><strong>567</strong> <span class="text-gray-400">seguidos</span></span>
+                        </div>
+                        <p class="text-white font-semibold">Juan Developer</p>
+                        <p class="text-gray-400 text-sm">Frontend Developer ⚛️ | React Enthusiast<br>Aprendiendo en @AcademiaFibonacci 🚀</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-700">
+                <button class="flex-1 py-3 text-cyan border-b-2 border-cyan flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    Posts
+                </button>
+                <button class="flex-1 py-3 text-gray-400 hover:text-gray-300 flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                    </svg>
+                    Guardados
+                </button>
+            </div>
+
+            <!-- Grid de posts del usuario -->
+            <div class="grid grid-cols-3 gap-1 p-1" id="profile-posts-grid">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PÁGINA: USER PROFILE (otro usuario) -->
+    <!-- ========================================== -->
+    <div id="page-user-profile" class="page">
+        <div class="max-w-2xl mx-auto" id="user-profile-content">
+            <!-- Se llena dinámicamente -->
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: Post Detail -->
+    <!-- ========================================== -->
+    <div id="post-modal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
+        <div class="bg-navyLight rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+            <div id="modal-content">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </div>
+        <button onclick="closeModal()" class="absolute top-4 right-4 text-white text-3xl hover:text-cyan">&times;</button>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATOS (Simulando base de datos / API)
+        // ==========================================
+        const users = [
+            { id: 1, username: 'maria_design', name: 'María García', avatar: 'https://i.pravatar.cc/100?img=1', followers: 2341, following: 432, posts: 89 },
+            { id: 2, username: 'carlos_dev', name: 'Carlos López', avatar: 'https://i.pravatar.cc/100?img=3', followers: 5678, following: 234, posts: 156 },
+            { id: 3, username: 'ana_photos', name: 'Ana Martínez', avatar: 'https://i.pravatar.cc/100?img=5', followers: 12400, following: 890, posts: 312 },
+            { id: 4, username: 'pedro_code', name: 'Pedro Sánchez', avatar: 'https://i.pravatar.cc/100?img=8', followers: 3456, following: 567, posts: 78 },
+            { id: 5, username: 'lucia_art', name: 'Lucía Fernández', avatar: 'https://i.pravatar.cc/100?img=9', followers: 8901, following: 345, posts: 234 },
+            { id: 6, username: 'diego_travel', name: 'Diego Ruiz', avatar: 'https://i.pravatar.cc/100?img=11', followers: 15600, following: 123, posts: 445 },
+        ];
+
+        const allPosts = [
+            { id: 1, userId: 1, image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600', caption: 'Trabajando en un nuevo diseño UI 🎨 #design #ui #creative', likes: 234, comments: 18, time: '2h' },
+            { id: 2, userId: 2, image: 'https://images.unsplash.com/photo-1555099962-4199c345e5dd?w=600', caption: 'Mi setup de desarrollo está listo 💻 #coding #developer #react', likes: 567, comments: 42, time: '3h' },
+            { id: 3, userId: 3, image: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600', caption: 'Atardecer increíble en las montañas 🏔️ #photography #nature', likes: 1243, comments: 89, time: '4h' },
+            { id: 4, userId: 4, image: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600', caption: 'Debugging a las 3am como siempre 😅 #programming #life', likes: 892, comments: 67, time: '5h' },
+            { id: 5, userId: 5, image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600', caption: 'Nueva obra terminada ✨ #art #painting #creative', likes: 2100, comments: 156, time: '6h' },
+            { id: 6, userId: 6, image: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600', caption: 'Explorando nuevos lugares 🌍 #travel #adventure', likes: 3456, comments: 234, time: '7h' },
+            { id: 7, userId: 1, image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600', caption: 'Paleta de colores para el nuevo proyecto 🎨', likes: 445, comments: 23, time: '8h' },
+            { id: 8, userId: 2, image: 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=600', caption: 'React + TypeScript = ❤️ #webdev #typescript', likes: 678, comments: 45, time: '9h' },
+            { id: 9, userId: 3, image: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600', caption: 'La naturaleza siempre inspira 🌲 #landscape', likes: 1567, comments: 98, time: '10h' },
+            { id: 10, userId: 4, image: 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=600', caption: 'Código limpio = mente tranquila 🧘 #cleancode', likes: 723, comments: 56, time: '11h' },
+            { id: 11, userId: 5, image: 'https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?w=600', caption: 'Experimentando con acuarelas 💧 #watercolor', likes: 1890, comments: 123, time: '12h' },
+            { id: 12, userId: 6, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600', caption: 'Playa paradisíaca encontrada 🏝️ #beach #paradise', likes: 4521, comments: 312, time: '13h' },
+            { id: 13, userId: 1, image: 'https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=600', caption: 'Wireframes del nuevo proyecto 📱 #ux #wireframe', likes: 334, comments: 28, time: '14h' },
+            { id: 14, userId: 2, image: 'https://images.unsplash.com/photo-1605379399642-870262d3d051?w=600', caption: 'Full stack mode activated 🚀 #fullstack #nodejs', likes: 891, comments: 67, time: '15h' },
+            { id: 15, userId: 3, image: 'https://images.unsplash.com/photo-1433086966358-54859d0ed716?w=600', caption: 'Cascada mágica 💦 #waterfall #nature', likes: 2234, comments: 145, time: '16h' },
+        ];
+
+        const notifications = [
+            { type: 'like', user: users[0], postId: 1, time: '2m' },
+            { type: 'follow', user: users[1], time: '15m' },
+            { type: 'comment', user: users[2], postId: 2, comment: '¡Increíble trabajo!', time: '1h' },
+            { type: 'like', user: users[3], postId: 1, time: '2h' },
+            { type: 'like', user: users[4], postId: 1, time: '2h' },
+            { type: 'follow', user: users[5], time: '3h' },
+            { type: 'comment', user: users[0], postId: 3, comment: 'Hermosa foto 😍', time: '4h' },
+            { type: 'like', user: users[1], postId: 2, time: '5h' },
+        ];
+
+        // Estado de la aplicación
+        let currentPage = 0;
+        const postsPerPage = 3;
+        let isLoading = false;
+        let likedPosts = new Set();
+
+        // ==========================================
+        // FUNCIONES DE RENDERIZADO
+        // ==========================================
+
+        function getUser(userId) {
+            return users.find(u => u.id === userId);
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function renderPost(post, index) {
+            const user = getUser(post.userId);
+            const isLiked = likedPosts.has(post.id);
+            const delay = index * 100;
+            
+            return `
+                <article class="border-b border-slate-700 fade-in-up" style="animation-delay: ${delay}ms">
+                    <!-- Header -->
+                    <div class="flex items-center justify-between px-4 py-3">
+                        <div class="flex items-center gap-3 cursor-pointer" onclick="showUserProfile(${user.id})">
+                            <img src="${user.avatar}" class="w-10 h-10 rounded-full border border-slate-600">
+                            <div>
+                                <p class="text-white font-semibold text-sm hover:text-cyan transition-colors">${user.username}</p>
+                                <p class="text-gray-500 text-xs">${post.time}</p>
+                            </div>
+                        </div>
+                        <button class="text-gray-400 hover:text-white">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Image -->
+                    <div class="post-image-container" ondblclick="doubleTapLike(${post.id}, this)">
+                        <img src="${post.image}" alt="Post" class="w-full aspect-square object-cover">
+                        <span class="double-tap-heart" id="heart-${post.id}">❤️</span>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="px-4 py-3">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-4">
+                                <button onclick="toggleLike(${post.id})" class="like-btn ${isLiked ? 'text-red-500' : 'text-white'} hover:text-red-400 transition-colors" id="like-btn-${post.id}">
+                                    <svg class="w-7 h-7" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                    </svg>
+                                </button>
+                                <button class="text-white hover:text-gray-300 transition-colors">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                    </svg>
+                                </button>
+                                <button class="text-white hover:text-gray-300 transition-colors">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <button class="text-white hover:text-gray-300 transition-colors">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <!-- Likes -->
+                        <p class="text-white font-semibold text-sm mb-2" id="likes-${post.id}">
+                            ${formatNumber(post.likes + (isLiked ? 1 : 0))} Me gusta
+                        </p>
+                        
+                        <!-- Caption -->
+                        <p class="text-white text-sm">
+                            <span class="font-semibold cursor-pointer hover:text-cyan" onclick="showUserProfile(${user.id})">${user.username}</span>
+                            ${post.caption}
+                        </p>
+                        
+                        <!-- Comments link -->
+                        <p class="text-gray-500 text-sm mt-2 cursor-pointer hover:text-gray-400">
+                            Ver los ${post.comments} comentarios
+                        </p>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderStories() {
+            const container = document.getElementById('stories-container');
+            const yourStory = container.innerHTML;
+            
+            const storiesHTML = users.map(user => `
+                <div class="flex flex-col items-center gap-1 cursor-pointer flex-shrink-0" onclick="showUserProfile(${user.id})">
+                    <div class="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 p-0.5">
+                        <img src="${user.avatar}" class="w-full h-full rounded-full border-2 border-navy object-cover">
+                    </div>
+                    <span class="text-xs text-gray-400 w-16 truncate text-center">${user.username.split('_')[0]}</span>
+                </div>
+            `).join('');
+            
+            container.innerHTML = yourStory + storiesHTML;
+        }
+
+        function renderExplore() {
+            const grid = document.getElementById('explore-grid');
+            grid.innerHTML = allPosts.map(post => `
+                <div class="aspect-square cursor-pointer relative group overflow-hidden" onclick="openPostModal(${post.id})">
+                    <img src="${post.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                        <span class="text-white font-semibold flex items-center gap-1">❤️ ${formatNumber(post.likes)}</span>
+                        <span class="text-white font-semibold flex items-center gap-1">💬 ${post.comments}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderNotifications() {
+            const container = document.getElementById('notifications-container');
+            container.innerHTML = notifications.map((notif, i) => {
+                let content = '';
+                if (notif.type === 'like') {
+                    content = `<span class="font-semibold">${notif.user.username}</span> le gustó tu foto.`;
+                } else if (notif.type === 'follow') {
+                    content = `<span class="font-semibold">${notif.user.username}</span> comenzó a seguirte.`;
+                } else if (notif.type === 'comment') {
+                    content = `<span class="font-semibold">${notif.user.username}</span> comentó: "${notif.comment}"`;
+                }
+                
+                return `
+                    <div class="flex items-center gap-3 p-3 bg-navyLight rounded-xl slide-in" style="animation-delay: ${i * 50}ms">
+                        <img src="${notif.user.avatar}" class="w-12 h-12 rounded-full cursor-pointer" onclick="showUserProfile(${notif.user.id})">
+                        <div class="flex-1">
+                            <p class="text-white text-sm">${content}</p>
+                            <p class="text-gray-500 text-xs">${notif.time}</p>
+                        </div>
+                        ${notif.type === 'follow' ? `
+                            <button class="bg-cyan text-navy px-4 py-1.5 rounded-lg font-semibold text-sm hover:bg-cyanLight transition-colors">
+                                Seguir
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderProfilePosts() {
+            const grid = document.getElementById('profile-posts-grid');
+            const myPosts = allPosts.slice(0, 9);
+            grid.innerHTML = myPosts.map(post => `
+                <div class="aspect-square cursor-pointer relative group overflow-hidden" onclick="openPostModal(${post.id})">
+                    <img src="${post.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                        <span class="text-white font-semibold flex items-center gap-1">❤️ ${formatNumber(post.likes)}</span>
+                        <span class="text-white font-semibold flex items-center gap-1">💬 ${post.comments}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // SCROLL INFINITO
+        // ==========================================
+
+        function loadMorePosts() {
+            if (isLoading) return;
+            
+            const start = currentPage * postsPerPage;
+            const end = start + postsPerPage;
+            const postsToLoad = allPosts.slice(start, end);
+            
+            if (postsToLoad.length === 0) {
+                document.getElementById('end-of-feed').classList.remove('hidden');
+                return;
+            }
+            
+            isLoading = true;
+            document.getElementById('loading-indicator').classList.remove('hidden');
+            
+            // Simular delay de red
+            setTimeout(() => {
+                const container = document.getElementById('posts-container');
+                postsToLoad.forEach((post, index) => {
+                    container.insertAdjacentHTML('beforeend', renderPost(post, index));
+                });
+                
+                currentPage++;
+                isLoading = false;
+                document.getElementById('loading-indicator').classList.add('hidden');
+            }, 800);
+        }
+
+        // Intersection Observer para scroll infinito
+        function setupInfiniteScroll() {
+            const options = {
+                root: null,
+                rootMargin: '100px',
+                threshold: 0
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !isLoading) {
+                        loadMorePosts();
+                    }
+                });
+            }, options);
+            
+            observer.observe(document.getElementById('loading-indicator'));
+        }
+
+        // ==========================================
+        // INTERACCIONES
+        // ==========================================
+
+        function toggleLike(postId) {
+            const btn = document.getElementById(`like-btn-${postId}`);
+            const likesEl = document.getElementById(`likes-${postId}`);
+            const post = allPosts.find(p => p.id === postId);
+            
+            if (likedPosts.has(postId)) {
+                likedPosts.delete(postId);
+                btn.classList.remove('text-red-500');
+                btn.classList.add('text-white');
+                btn.querySelector('svg').setAttribute('fill', 'none');
+                likesEl.textContent = formatNumber(post.likes) + ' Me gusta';
+            } else {
+                likedPosts.add(postId);
+                btn.classList.add('text-red-500', 'like-animation');
+                btn.classList.remove('text-white');
+                btn.querySelector('svg').setAttribute('fill', 'currentColor');
+                likesEl.textContent = formatNumber(post.likes + 1) + ' Me gusta';
+                
+                setTimeout(() => btn.classList.remove('like-animation'), 400);
+            }
+        }
+
+        function doubleTapLike(postId, container) {
+            if (!likedPosts.has(postId)) {
+                toggleLike(postId);
+            }
+            
+            const heart = document.getElementById(`heart-${postId}`);
+            heart.style.transform = 'translate(-50%, -50%) scale(1)';
+            heart.style.opacity = '1';
+            
+            setTimeout(() => {
+                heart.style.transform = 'translate(-50%, -50%) scale(0)';
+                heart.style.opacity = '0';
+            }, 800);
+        }
+
+        function showUserProfile(userId) {
+            const user = getUser(userId);
+            const userPosts = allPosts.filter(p => p.userId === userId);
+            
+            const content = document.getElementById('user-profile-content');
+            content.innerHTML = `
+                <!-- Header del perfil -->
+                <div class="px-4 py-6 border-b border-slate-700">
+                    <button onclick="showPage('feed')" class="text-cyan mb-4 flex items-center gap-2 hover:text-cyanLight">
+                        ← Volver
+                    </button>
+                    <div class="flex items-start gap-6">
+                        <img src="${user.avatar}" class="w-20 h-20 md:w-24 md:h-24 rounded-full border-2 border-slate-600">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-4 mb-3">
+                                <h2 class="text-xl font-bold text-white">${user.username}</h2>
+                                <button class="bg-cyan text-navy px-4 py-1.5 rounded-lg font-semibold text-sm hover:bg-cyanLight transition-colors">
+                                    Seguir
+                                </button>
+                            </div>
+                            <div class="flex gap-6 text-sm mb-3">
+                                <span class="text-white"><strong>${userPosts.length}</strong> <span class="text-gray-400">posts</span></span>
+                                <span class="text-white"><strong>${formatNumber(user.followers)}</strong> <span class="text-gray-400">seguidores</span></span>
+                                <span class="text-white"><strong>${formatNumber(user.following)}</strong> <span class="text-gray-400">seguidos</span></span>
+                            </div>
+                            <p class="text-white font-semibold">${user.name}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid de posts -->
+                <div class="grid grid-cols-3 gap-1 p-1">
+                    ${userPosts.map(post => `
+                        <div class="aspect-square cursor-pointer relative group overflow-hidden" onclick="openPostModal(${post.id})">
+                            <img src="${post.image}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                                <span class="text-white font-semibold">❤️ ${formatNumber(post.likes)}</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            showPage('user-profile');
+        }
+
+        function openPostModal(postId) {
+            const post = allPosts.find(p => p.id === postId);
+            const user = getUser(post.userId);
+            const isLiked = likedPosts.has(postId);
+            
+            const modal = document.getElementById('post-modal');
+            const content = document.getElementById('modal-content');
+            
+            content.innerHTML = `
+                <div class="flex items-center justify-between p-4 border-b border-slate-600">
+                    <div class="flex items-center gap-3">
+                        <img src="${user.avatar}" class="w-10 h-10 rounded-full">
+                        <span class="text-white font-semibold">${user.username}</span>
+                    </div>
+                </div>
+                <img src="${post.image}" class="w-full">
+                <div class="p-4">
+                    <div class="flex items-center gap-4 mb-3">
+                        <button class="${isLiked ? 'text-red-500' : 'text-white'}">
+                            <svg class="w-7 h-7" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </button>
+                        <button class="text-white">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="text-white font-semibold mb-2">${formatNumber(post.likes)} Me gusta</p>
+                    <p class="text-white text-sm">
+                        <span class="font-semibold">${user.username}</span> ${post.caption}
+                    </p>
+                    <p class="text-gray-500 text-xs mt-2">${post.time}</p>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('post-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // NAVEGACIÓN
+        // ==========================================
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            const targetPage = document.getElementById(`page-${pageName}`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // Actualizar nav
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-cyan');
+                btn.classList.add('text-gray-400');
+                if (btn.dataset.page === pageName) {
+                    btn.classList.add('text-cyan');
+                    btn.classList.remove('text-gray-400');
+                }
+            });
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderStories();
+            loadMorePosts();
+            setupInfiniteScroll();
+            renderExplore();
+            renderNotifications();
+            renderProfilePosts();
+            
+            // Marcar home como activo
+            document.querySelector('[data-page="feed"]').classList.add('text-cyan');
+            document.querySelector('[data-page="feed"]').classList.remove('text-gray-400');
+        });
+
+        // Cerrar modal con Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

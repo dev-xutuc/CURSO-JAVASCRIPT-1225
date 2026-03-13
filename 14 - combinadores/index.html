@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combinadores</title>
+    <style>
+        /* Selector Descendiente (espacio) */
+        .contenedor p{
+            color: green;
+        }
+
+        ol > li{
+            font-weight: bolder;
+        }
+        h2 ~ h3{
+            background-color: lightblue;
+        }
+    </style>
+</head>
+<body>
+    <h1>Titulo Principal</h1>
+    <h3>Subtitulo menor</h3>
+    <h2>Subtitulo</h2>
+    <h3>Subtitulo menor 1</h3>
+    <div class="contenedor">
+        <p>Este parrafo esta dentro de la etiqueta div</p>
+        <p>Este tambien</p>
+    </div>
+    <h3>Subtitulo menor 2</h3>
+    <p>Este NO está dentro del div</p>
+    <ol>
+        <li>Primer Elemento</li>
+        <li>Segundo Elemento</li>
+        <ul>
+            <li>elemento interno uno</li>
+            <li>elemento interno dos</li>
+        </ul>
+        <li>Tercer Elemento</li>
+    </ol>
+</body>
+</html>

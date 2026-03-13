@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivina el número</title>
+    <style>
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 20px;
+        }
+
+        #resultado{
+            background-color: #fff3e0;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h2>🎲🎰ADIVNINA EL NÚMERO</h2>
+    <p>Estoy pensando en un número del 1 al 10</p>
+    <button onclick="buscarNumero()">ADIVINAR</button>
+    <div id="resultado"></div>
+
+    <script>
+        let numero = Math.floor(Math.random()*10)+1;
+        console.log(numero);
+        let intento;
+        function buscarNumero(){
+            let resultado = document.getElementById("resultado");
+            do{
+                intento = Number(prompt("Ingresa un número"));
+
+                if(numero>intento){
+                    alert("Muy Chico! Intenta con algo mas grande");
+                }else if (numero < intento){
+                    alert("Muy Grande! Intenta con algo más chico");
+                }else{
+                    alert("Adivinaste");
+                }
+            }while(numero!==intento);
+        }
+    </script>
+</body>
+</html>

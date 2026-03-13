@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        class Cliente{
+            constructor(nombre, numeroCuenta,saldo){
+                this.nombre = nombre;
+                this.numeroCuenta = numeroCuenta;
+                this.saldo = saldo;
+            }
+
+            depositar(monto){
+                if(monto>0){
+                    this.saldo += monto;
+                    console.log("Deposito exitosos Q."+this.saldo);
+                }
+            }
+
+            retirar(monto){
+                if(monto>0 && monto<this.saldo){
+                    console.log("Retiro exitosos Q."+this.saldo);
+                    this.saldo -= monto;
+                }else{
+                    console.log("Fondos insuficientes");
+                }
+            }
+
+            mostrarSaldo(){
+                console.log("El cliente "+this.nombre+"Tiene un saldo de Q. "+this.saldo);
+            }
+        }
+
+        let cliente1 = new Cliente("Carlos","123456789",1000);
+        let cliente2 = new Cliente("Luis","213456789",4000);
+        let cliente3 = new Cliente("María","233456333",5000);
+
+        clientes = [cliente1, cliente2,cliente3];
+
+        for(let cliente of clientes){
+            cliente.mostrarSaldo();
+        }
+
+
+    </script>
+</body>
+</html>

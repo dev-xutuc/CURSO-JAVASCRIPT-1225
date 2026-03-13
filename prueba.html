@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Retos Diarios de Programación - Aprende con Práctica</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      color: #333;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    header p {
+      color: #555;
+      font-size: 1.1rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    #challenges-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .challenge-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      border-left: 4px solid #3498db;
+    }
+
+    .challenge-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+
+    .challenge-card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: #2c3e50;
+    }
+
+    .challenge-card p.description {
+      margin-bottom: 14px;
+      line-height: 1.5;
+      color: #555;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+
+    .difficulty {
+      background-color: #2ecc71;
+      color: white;
+    }
+
+    .language {
+      color: white;
+      font-weight: bold;
+    }
+
+    .lang-python { background-color: #3776ab; }
+    .lang-javascript { background-color: #f7df1e; color: #000; }
+    .lang-java { background-color: #ed8b00; }
+    .lang-sql { background-color: #4479a1; }
+    .lang-html { background-color: #e34c26; }
+    .lang-css { background-color: #264de4; }
+
+    .platform {
+      font-size: 0.9rem;
+      color: #9b59b6;
+      display: block;
+      margin-top: 6px;
+    }
+
+    .challenge-card a {
+      display: inline-block;
+      margin-top: 14px;
+      color: #3498db;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .challenge-card a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      color: #7f8c8d;
+      font-size: 0.95rem;
+      padding: 20px;
+    }
+
+    @media (max-width: 768px) {
+      #challenges-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📚 Retos Diarios de Programación</h1>
+      <p>5 nuevos retos cada día • Nivel principiante • ¡Aprende practicando!</p>
+    </header>
+
+    <main id="challenges-container">
+      <p>Cargando tus retos del día...</p>
+    </main>
+
+    <footer>
+      <p>Retos obtenidos de: LeetCode, HackerRank, CodeWars, Exercism, GeeksforGeeks</p>
+    </footer>
+  </div>
+
+  <script>
+    // 📚 Base de retos educativos (puedes ampliarla fácilmente)
+    const CHALLENGES = [
+      {
+        id: 1,
+        title: "Suma de dos números",
+        description: "Dado dos enteros, devuelve su suma. Ideal para empezar en cualquier lenguaje.",
+        difficulty: "Fácil",
+        language: "python",
+        platform: "LeetCode",
+        url: "https://leetcode.com/problems/two-sum/"
+      },
+      {
+        id: 2,
+        title: "Hola, mundo",
+        description: "Escribe un programa que imprima 'Hello, World!' en la consola.",
+        difficulty: "Fácil",
+        language: "javascript",
+        platform: "Exercism",
+        url: "https://exercism.org/tracks/javascript/exercises/hello-world"
+      },
+      {
+        id: 3,
+        title: "Invertir una cadena",
+        description: "Crea una función que reciba una cadena y la devuelva invertida.",
+        difficulty: "Fácil",
+        language: "java",
+        platform: "HackerRank",
+        url: "https://www.hackerrank.com/challenges/java-string-reverse/problem"
+      },
+      {
+        id: 4,
+        title: "Seleccionar todos los usuarios",
+        description: "Escribe una consulta SQL que devuelva todos los registros de la tabla 'users'.",
+        difficulty: "Fácil",
+        language: "sql",
+        platform: "GeeksforGeeks",
+        url: "https://www.geeksforgeeks.org/sql-select-statement/"
+      },
+      {
+        id: 5,
+        title: "Lista de números pares",
+        description: "Genera una lista con los primeros 10 números pares usando comprensión de listas.",
+        difficulty: "Fácil",
+        language: "python",
+        platform: "CodeWars",
+        url: "https://www.codewars.com/kata/57a0556c7cb1f31ab3000ad7"
+      },
+      {
+        id: 6,
+        title: "Contar vocales",
+        description: "Cuenta cuántas vocales hay en una cadena dada.",
+        difficulty: "Fácil",
+        language: "javascript",
+        platform: "CodeWars",
+        url: "https://www.codewars.com/kata/54ff3102c1bad923760001f3"
+      },
+      {
+        id: 7,
+        title: "Factorial recursivo",
+        description: "Implementa una función recursiva que calcule el factorial de un número.",
+        difficulty: "Fácil",
+        language: "java",
+        platform: "HackerRank",
+        url: "https://www.hackerrank.com/challenges/30-recursion/problem"
+      },
+      {
+        id: 8,
+        title: "Crear tabla básica",
+        description: "Escribe el HTML necesario para una tabla con encabezados y 3 filas de datos.",
+        difficulty: "Fácil",
+        language: "html",
+        platform: "GeeksforGeeks",
+        url: "https://www.geeksforgeeks.org/html-tables/"
+      },
+      {
+        id: 9,
+        title: "Estilizar un botón",
+        description: "Usa CSS para crear un botón redondeado con sombra y color de fondo.",
+        difficulty: "Fácil",
+        language: "css",
+        platform: "CodeWars",
+        url: "https://www.codewars.com/kata/css-challenges"
+      },
+      {
+        id: 10,
+        title: "Buscar máximo en lista",
+        description: "Encuentra el número más grande en una lista de enteros.",
+        difficulty: "Fácil",
+        language: "python",
+        platform: "LeetCode",
+        url: "https://leetcode.com/problems/maximum-subarray/"
+      }
+    ];
+
+    // 🕒 Obtener fecha actual en zona horaria de Guatemala (UTC-6)
+    function getGuatemalaDate() {
+      const now = new Date();
+      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+      const guatemalaTime = new Date(utc - 6 * 3600000); // UTC-6
+      return guatemalaTime.toDateString(); // "Sat Dec 13 2025"
+    }
+
+    // 📅 Seleccionar 5 retos nuevos por día sin repetir
+    function getDailyChallenges() {
+      const today = getGuatemalaDate();
+      const saved = localStorage.getItem("codingChallenges");
+      let savedData = saved ? JSON.parse(saved) : { date: "", usedIds: [] };
+
+      // Si ya se generaron retos hoy, devuélvelos
+      if (savedData.date === today) {
+        return CHALLENGES.filter(c => savedData.usedIds.includes(c.id));
+      }
+
+      // Filtrar retos no usados
+      const available = CHALLENGES.filter(c => !savedData.usedIds.includes(c.id));
+
+      // Si no hay suficientes, reiniciar el historial (opcional)
+      let selected;
+      if (available.length < 5) {
+        selected = CHALLENGES.slice(0, 5); // Reiniciar si se acaban
+        savedData.usedIds = selected.map(c => c.id);
+      } else {
+        // Tomar 5 aleatorios de los disponibles
+        const shuffled = [...available].sort(() => 0.5 - Math.random());
+        selected = shuffled.slice(0, 5);
+        savedData.usedIds = [...savedData.usedIds, ...selected.map(c => c.id)];
+      }
+
+      // Guardar nuevo día
+      localStorage.setItem("codingChallenges", JSON.stringify({
+        date: today,
+        usedIds: savedData.usedIds
+      }));
+
+      return selected;
+    }
+
+    // 🖼 Renderizar tarjetas
+    function renderChallenges() {
+      const container = document.getElementById("challenges-container");
+      const challenges = getDailyChallenges();
+
+      if (challenges.length === 0) {
+        container.innerHTML = "<p>¡No hay retos disponibles hoy! Vuelve mañana.</p>";
+        return;
+      }
+
+      const cards = challenges.map(ch => {
+        const langClass = `lang-${ch.language}`;
+        const langName = {
+          python: "Python",
+          javascript: "JavaScript",
+          java: "Java",
+          sql: "SQL",
+          html: "HTML",
+          css: "CSS"
+        }[ch.language] || ch.language;
+
+        return `
+          <div class="challenge-card">
+            <h2>${ch.title}</h2>
+            <p class="description">${ch.description}</p>
+            <span class="badge difficulty">Fácil</span>
+            <span class="badge language ${langClass}">${langName}</span>
+            <span class="platform">${ch.platform}</span>
+            <br>
+            <a href="${ch.url}" target="_blank" rel="noopener">👉 Ver reto original</a>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = cards;
+    }
+
+    // ▶️ Iniciar al cargar la página
+    document.addEventListener("DOMContentLoaded", renderChallenges);
+  </script>
+</body>
+</html>
